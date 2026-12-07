@@ -1,0 +1,121 @@
+# Auto Clicker 模组
+
+一个用于 **Minecraft Java 1.21.11 + NeoForge 21.11.x** 的客户端连点器模组，带图形配置界面、CPS 范围随机化和丰富的**条件过滤系统**。
+
+> ⚠️ 本模组为客户端辅助工具，请仅在**单人游戏**或**明确允许此类模组的服务器**使用。作者不支持在禁止连点器的公共服务器上使用。
+
+## 功能
+
+### 核心
+
+- **左键（攻击）/ 右键（使用）独立连点**，可分别开关
+- **CPS 范围随机化**：每次点击在 `[最小 CPS, 最大 CPS]` 区间内随机取值，更接近真实操作
+- **图形配置界面**：三个标签页，按 `O` 打开，所有设置实时保存
+- **HUD 状态显示**：屏幕角落显示运行状态，可切换四个位置
+
+### 点击条件（可自定义）
+
+| 条件 | 适用键 | 说明 |
+|------|--------|------|
+| 遵守攻击冷却 | 左键 | 只在武器冷却完成后攻击，适合 AFK 农场 |
+| 仅瞄准生物 | 左键 | 只看向生物时才点击，避免误点方块 |
+| 仅敌对生物 | 左键 | 只攻击怪物，不误伤动物/村民 |
+| 仅瞄准方块 | 右键 | 只在看向方块时使用，适合自动放置 |
+| **仅手持方块** | 左右键 | 主手持方块时才连点 |
+| **仅手持工具** | 左右键 | 主手持镐/斧/铲/锄时才连点 |
+| **仅手持剑** | 左右键 | 主手持剑时才连点 |
+| **仅手持食物** | 左右键 | 主手持可食用物品时才连点 |
+| **仅空手** | 左右键 | 主手为空时才连点 |
+
+> 手持条件可以叠加（同时满足才生效）。例如「仅手持方块 + 仅瞄准方块」= 只在拿方块对着方块时触发放置。
+
+### 全局暂停条件
+
+| 条件 | 说明 |
+|------|------|
+| 潜行时暂停 | 按住 Shift 时暂停所有连点，防止误操作 |
+| 打开界面时暂停 | 打开箱子、聊天框等界面时暂停 |
+| 旁观模式暂停 | 旁观模式下不连点 |
+| 死亡时自动关闭 | 玩家死亡时自动关闭连点器 |
+
+## 按键
+
+| 按键 | 功能 |
+|------|------|
+| `O` | 打开 / 关闭配置界面 |
+| `I` | 一键开启 / 关闭连点器 |
+
+按键可在 Minecraft 的"控制设置"中修改（分类：**Auto Clicker**）。
+
+## 构建
+
+需要 **JDK 21**（1.21.11 使用 Java 21 工具链）。
+
+```bash
+# Windows
+gradlew.bat build
+
+# macOS / Linux
+./gradlew build
+```
+
+构建产物在 `build/libs/autoclicker-1.0.0.jar`，把它放进游戏目录的 `mods/` 文件夹即可。
+
+开发运行：
+
+```bash
+./gradlew runClient
+```
+
+## 配置文件
+
+首次运行后会在 `config/autoclicker.json` 生成配置文件，可直接编辑（游戏内 GUI 的修改会自动保存到此文件）。例如：
+
+```json
+{
+  "left": {
+    "active": true,
+    "minCps": 8,
+    "maxCps": 14,
+    "mobMode": false,
+    "hostileOnly": false,
+    "respectCooldown": true,
+    "whenHolding": { "holdBlock": false, "holdTool": false, "holdSword": false, "holdFood": false, "holdNothing": false }
+  },
+  "right": { "active": true, "minCps": 6, "maxCps": 10, "blockOnly": false, "whenHolding": { ... } },
+  "global": { "pauseOnSneak": false, "pauseWhenUiOpen": false, "pauseWhenSpectator": true, "disableOnDeath": true },
+  "hud": { "enabled": true, "location": "top-left" }
+}
+```
+
+## 项目结构
+
+```
+src/main/java/com/example/autoclicker/
+├── AutoClickerMod.java          # 主类，事件注册入口
+├── config/ClickerConfig.java    # 配置数据结构（含手持条件）
+├── core/ClickerCore.java        # 连点逻辑、CPS 随机化、条件判断、按键、配置持久化
+└── client/
+    ├── ClientSetup.java         # 按键注册、tick、HUD 渲染
+    └── gui/ConfigScreen.java    # 三标签页图形配置界面
+src/main/resources/assets/autoclicker/lang/
+├── zh_cn.json                   # 简体中文
+└── en_us.json                   # 英文
+```
+
+## API 版本说明
+
+1.21.11 与新版本（如 26.x）的 API 差异较大，本项目使用以下 1.21.11 专有 API（已对照同版本 `v21.11.0` 开源实现核实）：
+
+- `net.minecraft.resources.Identifier`
+- `org.lwjgl.glfw.GLFW.GLFW_KEY_*` 键码
+- `GuiGraphics` + `drawString`（HUD 与 GUI 渲染，非新版的 `GuiGraphicsExtractor`）
+- `KeyMapping.Category.register(...)` + `KeyMapping#setDown(boolean)`
+- `player.swing(InteractionHand.MAIN_HAND)` 单参数重载
+- `player.displayClientMessage(text, true)` 消息提示
+- `RenderGuiEvent.Pre` / `ClientTickEvent.Post` / `RegisterKeyMappingsEvent`
+- `ItemStack.is(TagKey)` / `ItemTags.SWORDS|PICKAXES|...` / `ItemStack.isEdible()` 手持物品判断
+
+## 许可
+
+MIT
