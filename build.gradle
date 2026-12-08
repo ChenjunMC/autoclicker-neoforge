@@ -60,6 +60,10 @@ configurations {
     runtimeClasspath.extendsFrom localRuntime
 }
 
+tasks.withType(ProcessResources).configureEach {
+    filteringCharset = 'UTF-8'
+}
+
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
     var replaceProperties = [
             minecraft_version      : minecraft_version,

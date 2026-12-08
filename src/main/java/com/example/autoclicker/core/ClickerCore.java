@@ -6,6 +6,7 @@ import com.google.common.base.Suppliers;
 import com.google.gson.Gson;
 import it.unimi.dsi.fastutil.Pair;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -266,7 +267,7 @@ public class ClickerCore {
         if (cond.holdTool && (empty || !held.is(ItemTags.PICKAXES)
                 && !held.is(ItemTags.AXES) && !held.is(ItemTags.SHOVELS) && !held.is(ItemTags.HOES))) return false;
         if (cond.holdSword && (empty || !held.is(ItemTags.SWORDS))) return false;
-        if (cond.holdFood && (empty || !held.isEdible())) return false;
+        if (cond.holdFood && (empty || !held.has(DataComponents.FOOD))) return false;
 
         return true;
     }

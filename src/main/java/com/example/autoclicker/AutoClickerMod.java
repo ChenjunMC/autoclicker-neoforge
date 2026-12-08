@@ -20,7 +20,7 @@ import org.slf4j.LoggerFactory;
  *
  * 注意：本模组为客户端辅助工具，请仅在单人游戏或允许此类模组的服务器使用。
  */
-@Mod(AutoClickerMod.MOD_ID)
+@Mod(value = AutoClickerMod.MOD_ID, dist = net.neoforged.api.distmarker.Dist.CLIENT)
 public class AutoClickerMod {
     public static final String MOD_ID = "autoclicker";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);

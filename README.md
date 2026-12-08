@@ -47,6 +47,29 @@
 
 按键可在 Minecraft 的"控制设置"中修改（分类：**Auto Clicker**）。
 
+## 小白安装（不想编译）
+
+1. 安装 **Minecraft Java 版 1.21.11**。
+2. 安装匹配版本的 **NeoForge 21.11.x**（建议 21.11.45 或更高）。
+3. 前往 [Releases](https://github.com/ChenjunMC/autoclicker-neoforge/releases) 下载 `autoclicker-1.0.1.jar`。
+4. 把 JAR 放进游戏目录的 `mods/` 文件夹。
+5. 启动游戏，按 `O` 打开设置，按 `I` 开关连点器。
+
+> 只需要 JAR 就能运行，不需要安装源码。此项目同时适合作为 NeoForge 客户端模组入门模板。
+
+## 作为模板二次开发
+
+推荐先修改以下位置：
+
+| 想改什么 | 修改文件 |
+|----------|----------|
+| 模组名称、版本、作者、描述 | `gradle.properties` |
+| 模组 ID、包名 | `gradle.properties` 与 Java 包目录 |
+| 默认按键、连点速度 | `core/ClickerCore.java` |
+| 默认配置值 | `config/ClickerConfig.java` |
+| 配置界面 | `client/gui/ConfigScreen.java` |
+| 中文 / 英文文本 | `resources/assets/autoclicker/lang/` |
+
 ## 构建
 
 需要 **JDK 21**（1.21.11 使用 Java 21 工具链）。
@@ -59,7 +82,7 @@ gradlew.bat build
 ./gradlew build
 ```
 
-构建产物在 `build/libs/autoclicker-1.0.0.jar`，把它放进游戏目录的 `mods/` 文件夹即可。
+构建产物在 `build/libs/autoclicker-1.0.1.jar`，把它放进游戏目录的 `mods/` 文件夹即可。
 
 开发运行：
 
@@ -114,7 +137,7 @@ src/main/resources/assets/autoclicker/lang/
 - `player.swing(InteractionHand.MAIN_HAND)` 单参数重载
 - `player.displayClientMessage(text, true)` 消息提示
 - `RenderGuiEvent.Pre` / `ClientTickEvent.Post` / `RegisterKeyMappingsEvent`
-- `ItemStack.is(TagKey)` / `ItemTags.SWORDS|PICKAXES|...` / `ItemStack.isEdible()` 手持物品判断
+- `ItemStack.is(TagKey)` / `ItemTags.SWORDS|PICKAXES|...` / `ItemStack.has(DataComponents.FOOD)` 手持物品判断
 
 ## 许可
 

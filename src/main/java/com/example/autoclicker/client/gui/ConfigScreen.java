@@ -121,11 +121,11 @@ public class ConfigScreen extends Screen {
                 cfg.blockOnly, v -> cfg.blockOnly = v);
 
         ClickerConfig.Conditions c = cfg.whenHolding;
-        addToggle(cx - 180, y + 100, 170, "gui.autoclicker.holdBlock", c.holdBlock, v -> c.holdBlock = v);
-        addToggle(cx - 180, y + 126, 170, "gui.autoclicker.holdTool", c.holdTool, v -> c.holdTool = v);
-        addToggle(cx - 180, y + 152, 170, "gui.autoclicker.holdSword", c.holdSword, v -> c.holdSword = v);
-        addToggle(cx - 180, y + 178, 170, "gui.autoclicker.holdFood", c.holdFood, v -> c.holdFood = v);
-        addToggle(cx - 180, y + 204, 170, "gui.autoclicker.holdNothing", c.holdNothing, v -> c.holdNothing = v);
+        addToggle(cx - 180, y + 88, 170, "gui.autoclicker.holdBlock", c.holdBlock, v -> c.holdBlock = v);
+        addToggle(cx + 10, y + 88, 170, "gui.autoclicker.holdTool", c.holdTool, v -> c.holdTool = v);
+        addToggle(cx - 180, y + 114, 170, "gui.autoclicker.holdSword", c.holdSword, v -> c.holdSword = v);
+        addToggle(cx + 10, y + 114, 170, "gui.autoclicker.holdFood", c.holdFood, v -> c.holdFood = v);
+        addToggle(cx - 180, y + 140, 170, "gui.autoclicker.holdNothing", c.holdNothing, v -> c.holdNothing = v);
     }
 
     private void buildGlobalTab(int cx, int y) {
@@ -236,6 +236,8 @@ public class ConfigScreen extends Screen {
                     cx + 10, cy - 40, 0xFFFFFFFF);
             context.drawString(this.font, Component.translatable("gui.autoclicker.holdingConditions").getVisualOrderText(),
                     cx - 180, cy - 6, 0xFFFFFF00);
+            context.drawString(this.font, Component.translatable("gui.autoclicker.tip1").getVisualOrderText(),
+                    cx - 180, cy + 80, 0xFFAAAAAA);
         } else {
             context.drawString(this.font, Component.translatable("gui.autoclicker.hudSettings").getVisualOrderText(),
                     cx - 180, cy + 100, 0xFFFFFF00);
