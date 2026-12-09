@@ -51,7 +51,7 @@
 
 1. 安装 **Minecraft Java 版 1.21.11**。
 2. 安装匹配版本的 **NeoForge 21.11.x**（建议 21.11.45 或更高）。
-3. 前往 [Releases](https://github.com/ChenjunMC/autoclicker-neoforge/releases) 下载 `autoclicker-1.0.1.jar`。
+3. 前往 [Releases](https://github.com/ChenjunMC/autoclicker-neoforge/releases) 下载 `autoclicker-1.0.2.jar`。
 4. 把 JAR 放进游戏目录的 `mods/` 文件夹。
 5. 启动游戏，按 `O` 打开设置，按 `I` 开关连点器。
 
@@ -82,7 +82,7 @@ gradlew.bat build
 ./gradlew build
 ```
 
-构建产物在 `build/libs/autoclicker-1.0.1.jar`，把它放进游戏目录的 `mods/` 文件夹即可。
+构建产物在 `build/libs/autoclicker-1.0.2.jar`，把它放进游戏目录的 `mods/` 文件夹即可。
 
 开发运行：
 
@@ -138,6 +138,21 @@ src/main/resources/assets/autoclicker/lang/
 - `player.displayClientMessage(text, true)` 消息提示
 - `RenderGuiEvent.Pre` / `ClientTickEvent.Post` / `RegisterKeyMappingsEvent`
 - `ItemStack.is(TagKey)` / `ItemTags.SWORDS|PICKAXES|...` / `ItemStack.has(DataComponents.FOOD)` 手持物品判断
+
+## 更新日志
+
+### v1.0.2（当前）
+
+- **修复致命崩溃**：`RegisterKeyMappingsEvent` 属于 `IModBusEvent`，之前误挂到游戏事件总线导致模组构造失败、进游戏即崩溃。现仅注册到 mod bus。
+- **修复 GUI 小窗口裁剪**：配置界面改为按 GUI 逻辑高度自适应布局，顶部标签、CPS 输入框、两列开关和底部 Done 按钮在任何缩放下都完整可见。
+- **修复全局页重叠**：CPS 标签只在左键/右键页显示。
+- 按键关闭界面改为 `KeyMapping.matches`，玩家改键后依然生效。
+- 已实机验证：客户端启动、进世界、GUI 三页切换、HUD、I 键开关、实际连点挖掘、死亡自动关闭、按键改键均正常。
+
+### v1.0.1
+
+- 首次发布可安装 JAR。
+- ⚠️ 该版本存在启动崩溃问题，请勿使用，改用 v1.0.2。
 
 ## 许可
 

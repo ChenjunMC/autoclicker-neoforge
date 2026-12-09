@@ -19,12 +19,15 @@ public class ClientSetup {
     private static boolean loaded = false;
     private static boolean bindingsRegistered = false;
 
-    /** 注册按键。可能同时从 mod bus 与 forge bus 触发，用标志防止重复注册。 */
+    /** 注册按键分类与按键绑定，注册后可在「选项 → 控制 → 按键绑定」中修改。 */
     public static void registerBindings(RegisterKeyMappingsEvent event) {
         if (bindingsRegistered) return;
         bindingsRegistered = true;
+        event.registerCategory(ClickerCore.CATEGORY);
         event.register(ClickerCore.OPEN_GUI);
         event.register(ClickerCore.TOGGLE);
+        AutoClickerMod.LOGGER.info("[AutoClicker] 按键注册完成：openGui={}, toggle={}, category={}",
+                ClickerCore.OPEN_GUI.getName(), ClickerCore.TOGGLE.getName(), ClickerCore.CATEGORY.id());
     }
 
     /** 每个客户端 tick 调用 */

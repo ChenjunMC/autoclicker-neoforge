@@ -32,11 +32,10 @@ public class AutoClickerMod {
     public static final ClickerCore CORE = new ClickerCore(CONFIG);
 
     public AutoClickerMod(IEventBus modEventBus) {
-        // 按键注册：mod bus 与 forge bus 都注册，确保 1.21.11 上可靠触发（内部有防重复）
+        // RegisterKeyMappingsEvent 属于 IModBusEvent，只能注册到 mod bus
         modEventBus.addListener(ClientSetup::registerBindings);
-        NeoForge.EVENT_BUS.addListener(ClientSetup::registerBindings);
 
-        // 客户端 tick 与 HUD 渲染（forge bus）
+        // 客户端 tick 与 HUD 渲染（游戏事件总线）
         NeoForge.EVENT_BUS.addListener(ClientSetup::onClientTick);
         NeoForge.EVENT_BUS.addListener(ClientSetup::onHudRender);
 
