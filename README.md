@@ -47,11 +47,24 @@
 
 按键可在 Minecraft 的"控制设置"中修改（分类：**Auto Clicker**）。
 
+## 语言 / Language
+
+界面文本**跟随游戏语言自动切换**，无需手动设置：
+
+| 游戏语言 | 界面 |
+|----------|------|
+| 简体中文（`zh_cn`） | 简体中文 |
+| 繁體中文（`zh_tw` / `zh_hk`） | 繁體中文 |
+| 其他任何语言 | English（默认回退） |
+
+- 所有 GUI 文案、按钮、tooltip、HUD 状态、聊天提示、按键分类名都通过语言文件 `assets/autoclicker/lang/*.json` 提供，代码中没有硬编码文本。
+- 新增语言：复制 `en_us.json` 改名为对应语言代码（如 `ja_jp.json`、`de_de.json`），翻译值即可，无需改 Java 代码。未提供的语言会自动回退到英文。
+
 ## 小白安装（不想编译）
 
 1. 安装 **Minecraft Java 版 1.21.11**。
 2. 安装匹配版本的 **NeoForge 21.11.x**（建议 21.11.45 或更高）。
-3. 前往 [Releases](https://github.com/ChenjunMC/autoclicker-neoforge/releases) 下载 `autoclicker-1.0.2.jar`。
+3. 前往 [Releases](https://github.com/ChenjunMC/autoclicker-neoforge/releases) 下载 `autoclicker-1.0.3.jar`。
 4. 把 JAR 放进游戏目录的 `mods/` 文件夹。
 5. 启动游戏，按 `O` 打开设置，按 `I` 开关连点器。
 
@@ -68,7 +81,7 @@
 | 默认按键、连点速度 | `core/ClickerCore.java` |
 | 默认配置值 | `config/ClickerConfig.java` |
 | 配置界面 | `client/gui/ConfigScreen.java` |
-| 中文 / 英文文本 | `resources/assets/autoclicker/lang/` |
+| 中文 / 英文 / 繁体中文文本 | `resources/assets/autoclicker/lang/` |
 
 ## 构建
 
@@ -82,7 +95,7 @@ gradlew.bat build
 ./gradlew build
 ```
 
-构建产物在 `build/libs/autoclicker-1.0.2.jar`，把它放进游戏目录的 `mods/` 文件夹即可。
+构建产物在 `build/libs/autoclicker-1.0.3.jar`，把它放进游戏目录的 `mods/` 文件夹即可。
 
 开发运行：
 
@@ -122,8 +135,10 @@ src/main/java/com/example/autoclicker/
     ├── ClientSetup.java         # 按键注册、tick、HUD 渲染
     └── gui/ConfigScreen.java    # 三标签页图形配置界面
 src/main/resources/assets/autoclicker/lang/
+├── en_us.json                   # 英文（默认回退）
 ├── zh_cn.json                   # 简体中文
-└── en_us.json                   # 英文
+├── zh_tw.json                   # 繁体中文（台湾）
+└── zh_hk.json                   # 繁体中文（香港）
 ```
 
 ## API 版本说明
@@ -141,7 +156,15 @@ src/main/resources/assets/autoclicker/lang/
 
 ## 更新日志
 
-### v1.0.2（当前）
+### v1.0.3（当前）
+
+- **完整的语言自适应**：所有界面文本改为语言文件驱动，跟随游戏语言自动切换；默认英文，简体中文 / 繁体中文（台湾、香港）自动匹配，其他语言回退英文。
+- 新增 **繁体中文** 语言文件（`zh_tw.json`、`zh_hk.json`）。
+- 修复 HUD 位置按钮显示内部值（`top-left`）的问题，现在显示当前语言的「左上角 / Top Left」等名称。
+- 修正简体中文语言文件中的一处文案笔误。
+- 已实机验证：`zh_cn`、`zh_tw`、`zh_hk`、`en_us` 四种语言下的 GUI、tooltip、HUD、按键绑定分类显示均正常。
+
+### v1.0.2
 
 - **修复致命崩溃**：`RegisterKeyMappingsEvent` 属于 `IModBusEvent`，之前误挂到游戏事件总线导致模组构造失败、进游戏即崩溃。现仅注册到 mod bus。
 - **修复 GUI 小窗口裁剪**：配置界面改为按 GUI 逻辑高度自适应布局，顶部标签、CPS 输入框、两列开关和底部 Done 按钮在任何缩放下都完整可见。

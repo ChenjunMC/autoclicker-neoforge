@@ -172,10 +172,10 @@ public class ConfigScreen extends Screen {
                 hud.enabled, v -> hud.enabled = v);
 
         Button hudLocationButton = this.addRenderableWidget(Button.builder(
-                        Component.translatable("gui.autoclicker.hudLocation", hud.location),
+                        Component.translatable("gui.autoclicker.hudLocation", locationName(hud.location)),
                         b -> {
                             hud.location = nextLocation(hud.location);
-                            b.setMessage(Component.translatable("gui.autoclicker.hudLocation", hud.location));
+                            b.setMessage(Component.translatable("gui.autoclicker.hudLocation", locationName(hud.location)));
                             save();
                         })
                 .bounds(cx + 10, r + rowGap * 4, 170, 20).build());
@@ -221,6 +221,11 @@ public class ConfigScreen extends Screen {
 
     private Component onOff(boolean on) {
         return Component.translatable(on ? "gui.autoclicker.on" : "gui.autoclicker.off");
+    }
+
+    /** 将配置里的位置标识（top-left）转成当前语言的显示名。 */
+    private static Component locationName(String location) {
+        return Component.translatable("gui.autoclicker.pos." + location.replace('-', '_'));
     }
 
     private String nextLocation(String current) {
