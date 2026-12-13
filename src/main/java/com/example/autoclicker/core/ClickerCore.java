@@ -27,6 +27,7 @@ import org.lwjgl.glfw.GLFW;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -64,11 +65,11 @@ public class ClickerCore {
 
     /** 单个按键的运行时点击状态 */
     private static class ButtonState {
-        int timeout = 0;      // 距离下次点击还剩的 tick 数
-        boolean down = false; // 上一 tick 是否按下（用于形成 press-release）
+        double cooldown = 0.0; // 距离下次点击还剩多少 tick（浮点累加，避免取整偏低）
+        boolean down = false;  // 上一 tick 是否按下（用于形成 press-release）
 
         void reset() {
-            timeout = 0;
+            cooldown = 0.0;
             down = false;
         }
     }
@@ -170,12 +171,13 @@ public class ClickerCore {
             key.setDown(false);
             state.down = false;
         }
-        state.timeout = 0;
+        state.cooldown = 0.0;
     }
 
     /**
      * 处理单个按键连点：按 CPS 范围随机化每次点击间隔。
-     * 20 tick = 1 秒，故间隔 tick = round(20 / cps)。
+     * 20 tick = 1 秒。间隔用浮点累加而不是整数取整，
+     * 否则 15 CPS 会被算成 2 tick 一次（实际 10 CPS），明显低于设置值。
      */
     private void tickButton(Minecraft mc, KeyMapping key, ButtonState state,
                             int cps, boolean isAttack) {
@@ -185,38 +187,43 @@ public class ClickerCore {
             state.down = false;
         }
 
-        if (state.timeout > 0) {
-            state.timeout--;
+        state.cooldown -= 1.0;
+        if (state.cooldown > 0.0) {
             return;
         }
 
         // 点击条件：不满足则短暂等待后重试（不空转）
         if (isAttack) {
             if (!leftConditionsMet(mc)) {
-                state.timeout = 1;
+                state.cooldown = 1.0;
                 return;
             }
         } else {
             if (!rightConditionsMet(mc)) {
-                state.timeout = 1;
+                state.cooldown = 1.0;
                 return;
             }
         }
 
         if (isShielding(mc.player)) {
-            state.timeout = 2;
+            state.cooldown = 2.0;
             return;
         }
 
         // 触发一次点击
-        key.setDown(true);
-        state.down = true;
         if (isAttack) {
+            key.setDown(true);
+            state.down = true;
             attemptAttack(mc);
+        } else {
+            // 右键不能只靠 setDown 模拟按住：原版 startUseItem 有 4 tick 冷却
+            // （rightClickDelay），会把右键锁死在约 5 CPS。这里直接调用原版
+            // startUseItem()，绕开该冷却，让实际点击频率真正等于 CPS 设置。
+            triggerRightClick(mc, key, state);
         }
 
-        // 随机化下次点击间隔
-        state.timeout = Math.max(1, Math.round(20.0f / cps));
+        // 累加间隔而不是覆盖，保证长期平均 CPS 精确
+        state.cooldown += 20.0 / cps;
     }
 
     // ===== 点击条件 =====
@@ -288,6 +295,39 @@ public class ClickerCore {
             // 1.21.11 的 swing 为单参数重载
             mc.player.swing(InteractionHand.MAIN_HAND);
         }
+    }
+
+    // ===== 右键点击 =====
+
+    /** 原版 Minecraft#startUseItem 的反射句柄（private 方法，缓存一次） */
+    private static Method startUseItemMethod;
+    private static boolean startUseItemReflectionFailed = false;
+
+    /**
+     * 触发一次右键使用。
+     *
+     * 原版对「按住右键」有 rightClickDelay = 4 tick 的硬性冷却，
+     * 只把 KeyMapping 设为按下最多只有 5 CPS。直接调用 startUseItem()
+     * 才能让每次点击都真正执行，频率由本模组的 CPS 设置决定。
+     * 反射失败时降级为模拟按住（退化为原版 5 CPS）。
+     */
+    private void triggerRightClick(Minecraft mc, KeyMapping key, ButtonState state) {
+        if (!startUseItemReflectionFailed) {
+            try {
+                if (startUseItemMethod == null) {
+                    startUseItemMethod = Minecraft.class.getDeclaredMethod("startUseItem");
+                    startUseItemMethod.setAccessible(true);
+                }
+                startUseItemMethod.invoke(mc);
+                state.down = false;
+                return;
+            } catch (ReflectiveOperationException e) {
+                startUseItemReflectionFailed = true;
+                System.err.println("[AutoClicker] startUseItem reflection failed, right click falls back to vanilla speed: " + e);
+            }
+        }
+        key.setDown(true);
+        state.down = true;
     }
 
     private boolean isCooldownReady(Minecraft mc) {

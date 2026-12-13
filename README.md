@@ -32,8 +32,11 @@
 
 - **左键（攻击）/ 右键（使用）独立连点**，可分别开关
 - **CPS 范围随机化**：每次点击在 `[最小 CPS, 最大 CPS]` 区间内随机取值，更接近真实操作
+- **右键真实 CPS**：直接调用原版 `startUseItem()`，绕过原版按住右键的 4 tick（约 5 CPS）冷却，设置多少就点多少
 - **图形配置界面**：三个标签页，按 `O` 打开，所有设置实时保存
 - **HUD 状态显示**：屏幕角落显示运行状态，可切换四个位置
+
+> CPS 上限为 **20**（受客户端 20 tick/秒限制），设置更高会按 20 执行。
 
 ### 点击条件（可自定义）
 
@@ -86,7 +89,7 @@
 
 1. 安装 **Minecraft Java 版 1.21.11**。
 2. 安装匹配版本的 **NeoForge 21.11.x**（建议 21.11.45 或更高）。
-3. 前往 [Releases](https://github.com/ChenjunMC/autoclicker-neoforge/releases) 下载 `autoclicker-1.0.3.jar`。
+3. 前往 [Releases](https://github.com/ChenjunMC/autoclicker-neoforge/releases) 下载 `autoclicker-1.0.4.jar`。
 4. 把 JAR 放进游戏目录的 `mods/` 文件夹。
 5. 启动游戏，按 `O` 打开设置，按 `I` 开关连点器。
 
@@ -117,7 +120,7 @@ gradlew.bat build
 ./gradlew build
 ```
 
-构建产物在 `build/libs/autoclicker-1.0.3.jar`，把它放进游戏目录的 `mods/` 文件夹即可。
+构建产物在 `build/libs/autoclicker-1.0.4.jar`，把它放进游戏目录的 `mods/` 文件夹即可。
 
 开发运行：
 
@@ -178,7 +181,14 @@ src/main/resources/assets/autoclicker/lang/
 
 ## 更新日志
 
-### v1.0.3（当前）
+### v1.0.4（当前）
+
+- **修复右键 CPS 形同摆设**：原版 `startUseItem()` 有 `rightClickDelay = 4 tick` 的硬性冷却，之前只把按键模拟为「按住」，右键实际被锁在约 5 CPS，和原版完全一样。现在每次点击直接调用原版 `startUseItem()`，绕过该冷却。
+- **修复 CPS 整数取整偏低**：间隔原本用 `round(20 / cps)` 并额外多等 1 tick，导致 15 CPS 实际只有 10 CPS。改为浮点累加，长期平均精确等于设置值。
+- 已实机验证：设置 15 CPS，日志计数稳定 15 次/秒（修复前 5~10），生存模式连续放置方块正常消耗。
+- 说明：客户端只有 20 tick/秒，CPS 上限为 20，设置更高按 20 执行。
+
+### v1.0.3
 
 - **完整的语言自适应**：所有界面文本改为语言文件驱动，跟随游戏语言自动切换；默认英文，简体中文 / 繁体中文（台湾、香港）自动匹配，其他语言回退英文。
 - 新增 **繁体中文** 语言文件（`zh_tw.json`、`zh_hk.json`）。
@@ -197,7 +207,7 @@ src/main/resources/assets/autoclicker/lang/
 ### v1.0.1
 
 - 首次发布可安装 JAR。
-- ⚠️ 该版本存在启动崩溃问题，请勿使用，改用 v1.0.3。
+- ⚠️ 该版本存在启动崩溃问题，请勿使用，改用 v1.0.4。
 
 ## 许可
 
